@@ -82,9 +82,8 @@ def test_resolves_wandb_entity_in_precedence_order(monkeypatch: pytest.MonkeyPat
 def test_announces_new_and_existing_runs(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]):
     """Announce a generated run id without replacing an existing one."""
     monkeypatch.delenv("WANDB_RUN_ID", raising=False)
-    monkeypatch.setattr(
-        wandb_utils, "wandb", SimpleNamespace(util=SimpleNamespace(generate_id=lambda: "new-id")), raising=False
-    )
+    monkeypatch.setattr(wandb_utils, "wandb", SimpleNamespace(), raising=False)
+    monkeypatch.setattr(wandb_utils, "generate_id", lambda: "new-id", raising=False)
 
     wandb_utils.announce_new_run("project", "entity")
     assert os.environ["WANDB_RUN_ID"] == "new-id"

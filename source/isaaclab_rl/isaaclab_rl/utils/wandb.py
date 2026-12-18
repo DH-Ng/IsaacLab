@@ -16,6 +16,9 @@ from urllib.parse import parse_qs, urlparse
 with contextlib.suppress(ImportError):
     import wandb
 
+    # not ``wandb.util.generate_id``, which newer wandb releases removed
+    from wandb.sdk.lib.runid import generate_id
+
 # Matches a run URL copied from the browser, e.g.
 # https://wandb.ai/<entity>/<project>/runs/<run_id>[?<query>][#<fragment>]
 _WANDB_URL_PATTERN = re.compile(r"^https?://wandb\.ai/(?P<entity>[^/]+)/(?P<project>[^/]+)/runs/(?P<run_id>[^/?#]+)")
@@ -104,7 +107,7 @@ def announce_new_run(project: str, entity: str | None = None) -> None:
     if "wandb" not in globals():
         return
     if "WANDB_RUN_ID" not in os.environ:
-        os.environ["WANDB_RUN_ID"] = wandb.util.generate_id()
+        os.environ["WANDB_RUN_ID"] = generate_id()
     run_id = os.environ["WANDB_RUN_ID"]
 
     if entity is None:
